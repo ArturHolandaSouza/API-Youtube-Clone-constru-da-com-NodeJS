@@ -4,15 +4,20 @@ import { Request, Response } from "express";
 
 class VideoRepository { // A classe é uma factory function que cria um objeto com métdodos e propriedades
     async create(request: Request,response: Response) { // Método da classe UserRepository que será chamado para criar usuário
-        const { title, description, user_id } = request.body; // Faz-se uma desestruturação para receber body params da request
+        const { title, description, user_id, video_link, image_link } = request.body; // Faz-se uma desestruturação para receber body params da request
         
         try {
+
+            const views = Number((Math.random()*1000).toFixed());
+            const createdAt = new Date();
             const [result] = await pool.query(
-                'INSERT INTO videos (video_id, user_id, title, description) VALUES (?,?,?,?)', // O primeiro parâmetro será a nossa query propriamente dita
-                [uuidv4(), user_id, title, description] // O segundo parâmetro será uma array de valores passados para essa query, que vêm da desestruturação do request.body
+                'INSERT INTO videos (video_id, user_id, title, description, video_link, image_link, views, created_at) VALUES (?,?,?,?,?,?,?,?)', // O primeiro parâmetro será a nossa query propriamente dita
+                [uuidv4(), user_id, title, description, video_link, image_link, views, createdAt] // O segundo parâmetro será uma array de valores passados para essa query, que vêm da desestruturação do request.body
             );
+
             
-            response.json({message: "Vídeo criado com sucesso!"}); // Mensagem de sucesso
+            response.json({message: "Vídeo  criado com sucesso!"}); // Mensagem de sucesso
+            console.log(`Vídeo: ${title} criado com sucesso`)
         } catch (error) {
             console.error("Erro no Banco", error);
             response.status(500).json({error: "Erro ao salvar no Banco", message: error})
